@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Night Runner</title>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      margin: 0;
+      background: #121212;
+      color: #f2f2ef;
+      font: 1rem system-ui, sans-serif;
+    }
+    main { width: min(800px, 100%); }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 2 / 1;
+      background: #121212;
+      box-shadow: 0 0 0 1px #383838;
+      touch-action: none;
+    }
+    canvas:focus-visible { outline: 2px solid #91eec4; outline-offset: -2px; }
+    p { margin: 1rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <main>
+    <canvas id="canvas" width="800" height="400" tabindex="0"
+            aria-label="Night Runner. Press Space, click, or tap to jump or restart. Press M to toggle sound."></canvas>
+    <p id="status" role="status">Loading Night Runner...</p>
+  </main>
+  <script>
+    const canvas = document.getElementById('canvas');
+    const statusMessage = document.getElementById('status');
+    var Module = {
+      canvas,
+      onRuntimeInitialized() { statusMessage.hidden = true; },
+      onAbort() {
+        statusMessage.textContent = 'Night Runner could not start.';
+        statusMessage.hidden = false;
+      }
+    };
+
+    function forwardPointer(event) {
+      if (!statusMessage.hidden || !event.isTrusted || !event.isPrimary || event.button !== 0) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = (event.clientX - rect.left) * canvas.width / rect.width;
+      const y = (event.clientY - rect.top) * canvas.height / rect.height;
+      Module['_NightRunnerPointer'](x, y);
+    }
+
+    canvas.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse') forwardPointer(event);
+    });
+    canvas.addEventListener('pointerup', (event) => {
+      if (event.pointerType !== 'mouse') forwardPointer(event);
+    });
+    window.addEventListener('keydown', (event) => {
+      if (!statusMessage.hidden || !event.isTrusted || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.code === 'Space') {
+        event.preventDefault();
+        if (!event.repeat) Module['_NightRunnerJump']();
+      } else if (event.code === 'KeyM' && !event.repeat) {
+        Module['_NightRunnerToggleMute']();
+      }
+    });
+  </script>
+  {{{ SCRIPT }}}
+</body>
+</html>
